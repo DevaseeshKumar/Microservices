@@ -2,11 +2,12 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_REGISTRY = "devaseesh/microservices"
+        DOCKER_COMPOSE = 'docker-compose.yml'
     }
 
     stages {
-        stage('Checkout') {
+
+        stage('Checkout Code') {
             steps {
                 git branch: 'main', url: 'https://github.com/DevaseeshKumar/Microservices.git'
             }
@@ -15,8 +16,8 @@ pipeline {
         stage('Build Admin Service') {
             steps {
                 dir('AdminService') {
-                    sh 'mvn clean package -DskipTests'
-                    sh 'docker build -t adminservice:latest .'
+                    bat 'mvn clean package -DskipTests'
+                    bat 'docker build -t adminservice:latest .'
                 }
             }
         }
@@ -24,8 +25,8 @@ pipeline {
         stage('Build Faculty Service') {
             steps {
                 dir('FacultyService') {
-                    sh 'mvn clean package -DskipTests'
-                    sh 'docker build -t facultyservice:latest .'
+                    bat 'mvn clean package -DskipTests'
+                    bat 'docker build -t facultyservice:latest .'
                 }
             }
         }
@@ -33,8 +34,8 @@ pipeline {
         stage('Build Student Service') {
             steps {
                 dir('StudentService') {
-                    sh 'mvn clean package -DskipTests'
-                    sh 'docker build -t studentservice:latest .'
+                    bat 'mvn clean package -DskipTests'
+                    bat 'docker build -t studentservice:latest .'
                 }
             }
         }
@@ -42,26 +43,25 @@ pipeline {
         stage('Build Eureka Server') {
             steps {
                 dir('EurekaServer') {
-                    sh 'mvn clean package -DskipTests'
-                    sh 'docker build -t eurekaserver:latest .'
+                    bat 'mvn clean package -DskipTests'
+                    bat 'docker build -t eurekaserver:latest .'
                 }
             }
         }
 
         stage('Run Docker Compose') {
             steps {
-                sh 'docker-compose down'
-                sh 'docker-compose up -d --build'
+                bat 'docker-compose -f %DOCKER_COMPOSE% up -d --build'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline completed successfully!"
+            echo 'Pipeline executed successfully!'
         }
         failure {
-            echo "Pipeline failed!"
+            echo 'Pipeline failed!'
         }
     }
 }
