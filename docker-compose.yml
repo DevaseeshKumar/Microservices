@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+
+  eurekaserver:
+    image: eurekaserver:latest
+    container_name: eurekaserver
+    ports:
+      - "8761:8761"
+    networks:
+      - microservices-net
+
+  adminservice:
+    image: adminservice:latest
+    container_name: adminservice
+    ports:
+      - "2001:2001"
+    environment:
+      - SPRING_PROFILES_ACTIVE=default
+    depends_on:
+      - eurekaserver
+    networks:
+      - microservices-net
+
+  facultyservice:
+    image: facultyservice:latest
+    container_name: facultyservice
+    ports:
+      - "2002:2002"
+    depends_on:
+      - eurekaserver
+    networks:
+      - microservices-net
+
+  studentservice:
+    image: studentservice:latest
+    container_name: studentservice
+    ports:
+      - "2003:2003"
+    depends_on:
+      - eurekaserver
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    driver: bridge
